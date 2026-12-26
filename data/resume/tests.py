@@ -58,6 +58,11 @@ class PageTests(TestCase):
     def test_empty_site(self):
         self.assertEqual(self.client.get("/").status_code, 200)
 
+    def test_scripts_from_other_places_are_refused(self):
+        policy = self.client.get("/")["Content-Security-Policy"]
+        self.assertIn("default-src 'self'", policy)
+        self.assertIn("frame-ancestors 'none'", policy)
+
     def test_content_is_shown(self):
         Intro.objects.create(title="ADA LOVELACE", text="Engineer", content="<p>Hello</p>")
         Skill.objects.create(content="<p>• Cloud<br>&nbsp; • Azure</p>")
@@ -103,6 +108,10 @@ class AdminTests(TestCase):
     def test_outdated_order_is_refused(self):
         self.assertEqual(self.save_order(self.old.pk).status_code, 409)
         self.assertEqual(list(Experience.objects.all()), [self.new, self.old])
+
+    def test_uploads_need_a_login(self):
+        self.client.logout()
+        self.assertEqual(self.client.post("/ckeditor5/image_upload/").status_code, 403)
 
     def test_order_needs_a_login(self):
         self.client.logout()

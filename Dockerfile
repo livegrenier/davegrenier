@@ -2,7 +2,7 @@ FROM python:3.15-alpine
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 
-RUN apk add --no-cache nginx supervisor curl
+RUN apk add --no-cache nginx supervisor curl && adduser -S -D -H -u 10001 app
 
 WORKDIR /data
 COPY requirements.txt .

@@ -15,6 +15,7 @@ with an admin that looks like the resume itself: click a part to change it, drag
 - **Text cleanup**: text pasted from Word, with bullets typed by hand, is turned into real headings and nested lists
 - **A light page**: one stylesheet, a few lines of JavaScript, no framework, nothing loaded from other sites. It prints
   as a proper resume and works on phones.
+- **Security**: a strict content security policy, sign-in attempts limited per visitor, and an app that does not run as root
 - **Pictures** resized to WebP the first time they are shown
 
 ## Run it
