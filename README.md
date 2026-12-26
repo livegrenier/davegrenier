@@ -1,7 +1,5 @@
 # Source website of davegrenier.ca
 
-[![CI](https://github.com/livegrenier/davegrenier/actions/workflows/ci.yml/badge.svg)](https://github.com/livegrenier/davegrenier/actions/workflows/ci.yml)
-
 The source of my resume, live at [www.davegrenier.ca](https://www.davegrenier.ca). It is a small Django site
 with an admin that looks like the resume itself: click a part to change it, drag jobs to put them in order.
 
@@ -40,7 +38,7 @@ python data/manage.py test resume
 ruff check && ruff format --check
 ```
 
-The same checks run on every push.
+The same checks run on every pull request.
 
 ## Where things are
 
