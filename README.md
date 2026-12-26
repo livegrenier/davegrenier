@@ -38,8 +38,6 @@ python data/manage.py test resume
 ruff check && ruff format --check
 ```
 
-The same checks run on every pull request.
-
 ## Where things are
 
 | Path | What it does |
