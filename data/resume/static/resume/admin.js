@@ -12,7 +12,84 @@ const side = one(".side");
 if (side)
   one(".open-menu").onclick = (e) => e.currentTarget.setAttribute("aria-expanded", side.classList.toggle("open"));
 
-// lists: drag the handle, or use the arrow keys on it
+// drag an item by its handle, or use the arrow keys on it
+function sortable(list, changed) {
+  let li = null,
+    y = 0,
+    x = 0,
+    frame;
+  const place = () => {
+    const over = document.elementFromPoint(x, y)?.closest("li");
+    if (!over || over === li || over.parentNode !== list) return;
+    const all = [...list.children],
+      down = all.indexOf(over) > all.indexOf(li);
+    const a = over.getBoundingClientRect(),
+      grid = list.classList.contains("logos");
+    const past = grid
+      ? down
+        ? x > a.left + a.width * 0.3
+        : x < a.left + a.width * 0.7
+      : down
+        ? y > a.top + a.height * 0.4
+        : y < a.top + a.height * 0.6;
+    if (past) down ? over.after(li) : over.before(li);
+  };
+  const scroll = () => {
+    const edge = 90,
+      d = y < edge ? y - edge : y > innerHeight - edge ? y - innerHeight + edge : 0;
+    if (d) {
+      scrollBy(0, d / 5);
+      place();
+    }
+    frame = requestAnimationFrame(scroll);
+  };
+  const move = (e) => {
+    x = e.clientX;
+    y = e.clientY;
+    place();
+  };
+  const drop = () => {
+    if (!li) return;
+    li.classList.remove("moving");
+    document.body.classList.remove("dragging");
+    li = null;
+    cancelAnimationFrame(frame);
+    removeEventListener("pointermove", move);
+    changed();
+  };
+  addEventListener("pointerup", drop);
+  addEventListener("pointercancel", drop);
+  list.addEventListener("pointerdown", (e) => {
+    const grip = e.target.closest(".grip");
+    if (!grip || e.button) return;
+    e.preventDefault();
+    grip.focus({ preventScroll: true });
+    grip.releasePointerCapture?.(e.pointerId);
+    li = grip.closest("li");
+    x = e.clientX;
+    y = e.clientY;
+    li.classList.add("moving");
+    document.body.classList.add("dragging");
+    addEventListener("pointermove", move);
+    frame = requestAnimationFrame(scroll);
+  });
+  list.addEventListener("keydown", (e) => {
+    const grip = e.target.closest(".grip"),
+      up = e.key === "ArrowUp" || e.key === "ArrowLeft",
+      down = e.key === "ArrowDown" || e.key === "ArrowRight";
+    if (!grip || (!up && !down)) return;
+    e.preventDefault();
+    const me = grip.closest("li"),
+      next = up ? me.previousElementSibling : me.nextElementSibling;
+    if (next) {
+      up ? next.before(me) : next.after(me);
+      grip.focus();
+      changed();
+    }
+  });
+}
+
+// lists: a new order is saved right away
 const list = one("[data-order]");
 if (list) {
   const toast = one(".toast.live"),
@@ -52,79 +129,7 @@ if (list) {
         say(W.notSaved, true);
       }
     }));
-  let li = null,
-    y = 0,
-    x = 0,
-    frame;
-  const place = () => {
-    const over = document.elementFromPoint(x, y)?.closest("[data-order] > li");
-    if (!over || over === li) return;
-    const all = [...list.children],
-      down = all.indexOf(over) > all.indexOf(li);
-    const a = over.getBoundingClientRect(),
-      grid = list.classList.contains("logos");
-    const past = grid
-      ? down
-        ? x > a.left + a.width * 0.3
-        : x < a.left + a.width * 0.7
-      : down
-        ? y > a.top + a.height * 0.4
-        : y < a.top + a.height * 0.6;
-    if (past) down ? over.after(li) : over.before(li);
-  };
-  const scroll = () => {
-    const edge = 90,
-      d = y < edge ? y - edge : y > innerHeight - edge ? y - innerHeight + edge : 0;
-    if (d) {
-      scrollBy(0, d / 5);
-      place();
-    }
-    frame = requestAnimationFrame(scroll);
-  };
-  const move = (e) => {
-    x = e.clientX;
-    y = e.clientY;
-    place();
-  };
-  const drop = () => {
-    if (!li) return;
-    li.classList.remove("moving");
-    document.body.classList.remove("dragging");
-    li = null;
-    cancelAnimationFrame(frame);
-    removeEventListener("pointermove", move);
-    save();
-  };
-  addEventListener("pointerup", drop);
-  addEventListener("pointercancel", drop);
-  list.querySelectorAll(".grip").forEach((grip) => {
-    grip.addEventListener("pointerdown", (e) => {
-      if (e.button) return;
-      e.preventDefault();
-      grip.focus({ preventScroll: true });
-      grip.releasePointerCapture?.(e.pointerId);
-      li = grip.closest("li");
-      x = e.clientX;
-      y = e.clientY;
-      li.classList.add("moving");
-      document.body.classList.add("dragging");
-      addEventListener("pointermove", move);
-      frame = requestAnimationFrame(scroll);
-    });
-    grip.addEventListener("keydown", (e) => {
-      const me = grip.closest("li"),
-        up = e.key === "ArrowUp" || e.key === "ArrowLeft",
-        down = e.key === "ArrowDown" || e.key === "ArrowRight";
-      if (!up && !down) return;
-      e.preventDefault();
-      const next = up ? me.previousElementSibling : me.nextElementSibling;
-      if (next) {
-        up ? next.before(me) : next.after(me);
-        grip.focus();
-        save();
-      }
-    });
-  });
+  sortable(list, save);
 }
 
 // show the file that was chosen before it is saved
@@ -163,6 +168,75 @@ document.querySelectorAll(".file").forEach((box) => {
     d.items.add(f);
     input.files = d.files;
     input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+});
+
+// a text with one item per line, shown as a list of boxes
+document.querySelectorAll(".items").forEach((box) => {
+  const text = one("textarea", box),
+    row = one("template", box).content.firstElementChild,
+    add = one(".add", box),
+    list = document.createElement("ol");
+  const save = () => {
+    text.value = [...list.querySelectorAll("input")]
+      .map((i) => i.value.trim())
+      .filter(Boolean)
+      .join("\n");
+    text.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  const insert = (value, after) => {
+    const li = document.importNode(row, true);
+    one("input", li).value = value;
+    after ? after.after(li) : list.append(li);
+    return li;
+  };
+  const focus = (li) => one("input", li).focus();
+  const remove = (li) => {
+    const next = li.nextElementSibling || li.previousElementSibling;
+    li.remove();
+    next ? focus(next) : add.focus();
+    save();
+  };
+  text.value
+    .split("\n")
+    .filter((v) => v.trim())
+    .forEach((v) => insert(v.trim()));
+  if (!list.children.length) insert("");
+  text.hidden = true;
+  text.required = false; // the browser cannot point at a hidden box, the server checks it
+  text.after(list);
+  add.hidden = false;
+  add.onclick = () => focus(insert(""));
+  sortable(list, save);
+  list.addEventListener("input", save);
+  list.addEventListener("click", (e) => {
+    const button = e.target.closest(".remove");
+    if (button) remove(button.closest("li"));
+  });
+  list.addEventListener("keydown", (e) => {
+    if (e.target.tagName !== "INPUT") return;
+    const li = e.target.closest("li");
+    if (e.key === "Enter") {
+      e.preventDefault();
+      focus(insert("", li));
+    } else if (e.key === "Backspace" && !e.target.value && list.children.length > 1) {
+      e.preventDefault();
+      remove(li);
+    }
+  });
+  list.addEventListener("paste", (e) => {
+    const lines = e.clipboardData
+      .getData("text")
+      .split(/[\n•]/)
+      .map((v) => v.trim())
+      .filter(Boolean);
+    if (e.target.tagName !== "INPUT" || lines.length < 2) return;
+    e.preventDefault();
+    let li = e.target.closest("li");
+    if (!e.target.value) e.target.value = lines.shift();
+    lines.forEach((v) => (li = insert(v, li)));
+    focus(li);
+    save();
   });
 });
 

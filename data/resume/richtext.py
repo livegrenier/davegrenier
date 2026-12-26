@@ -137,16 +137,3 @@ def render(lines):
 
 def clean(html):
     return render(parse_lines(html))
-
-
-def group_items(lines, name=""):
-    """Items typed as "a • b • c", under the heading above them: [{"name", "items"}]."""
-    groups = [{"name": name, "items": []}]
-    top = min((line.depth for line in lines), default=0)
-    for index, line in enumerate(lines):
-        if line.depth == top and _has_children(lines, index):
-            groups.append({"name": line.text.rstrip(" :"), "items": []})
-        else:
-            items = (item.strip(" .") for item in line.text.split("•"))
-            groups[-1]["items"] += [item for item in items if item]
-    return [group for group in groups if group["items"]]

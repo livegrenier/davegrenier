@@ -4,7 +4,7 @@ import re
 from datetime import date
 
 from .models import About, Experience, Intro, Photo, Skill, SkillIcon
-from .richtext import clean, group_items, parse_lines, render
+from .richtext import clean, parse_lines, render
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
@@ -53,7 +53,6 @@ def read_intro(html):
 
 def page_content():
     intro = Intro.objects.first() or Intro()
-    skill = Skill.objects.first() or Skill()
     about = About.objects.first() or About()
     facts, text = read_intro(intro.content)
     return {
@@ -63,7 +62,7 @@ def page_content():
         "facts": facts,
         "text": render(text),
         "description": text[0].text if text else intro.text,
-        "skills": group_items(parse_lines(skill.content)),
+        "skills": [{"name": group.title, "items": group.item_list} for group in Skill.objects.all()],
         "logos": SkillIcon.objects.all(),
         "jobs": [{"job": job, "text": clean(job.content), **period(job)} for job in Experience.objects.all()],
         "about": clean(about.content),

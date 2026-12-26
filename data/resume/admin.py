@@ -1,8 +1,9 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import Group, User
+from django.db import models
 
-from .admin_base import ListAdmin, SingleAdmin
+from .admin_base import ItemList, ListAdmin, SingleAdmin
 from .models import About, Experience, Intro, Photo, Skill, SkillIcon
 
 admin.site.site_header = admin.site.site_title = "David Grenier"
@@ -27,12 +28,13 @@ class IntroAdmin(SingleAdmin):
 
 
 @admin.register(Skill)
-class SkillAdmin(SingleAdmin):
-    fields = ["content"]
-    hint = "Each group is one line, with its skills in a list under it."
+class SkillAdmin(ListAdmin):
+    fields = ["title", "items"]
+    formfield_overrides = {models.TextField: {"widget": ItemList}}
+    add_label = "Add a group"
 
     def card(self, s):
-        return {"title": "", "body": s.content}
+        return {"title": s.title, "tags": s.item_list}
 
 
 @admin.register(SkillIcon)

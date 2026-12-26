@@ -23,6 +23,12 @@ class FileBox(AdminFileWidget):
         return context
 
 
+class ItemList(forms.Textarea):
+    """Text with one item per line, edited as a list."""
+
+    template_name = "resume/items.html"
+
+
 class PlainForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **{**kwargs, "label_suffix": ""})

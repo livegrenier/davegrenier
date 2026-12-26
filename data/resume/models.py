@@ -62,14 +62,20 @@ class Experience(Ordered):
         return self.title
 
 
-class Skill(models.Model):
-    content = CKEditor5Field("text", default="")
+class Skill(Ordered):
+    title = models.CharField("group", default="", max_length=200)
+    items = models.TextField("skills", default="")  # one per line
 
-    class Meta:
-        verbose_name = verbose_name_plural = "Skills"
+    class Meta(Ordered.Meta):
+        verbose_name = "group"
+        verbose_name_plural = "Skills"
 
     def __str__(self):
-        return "Skills"
+        return self.title
+
+    @property
+    def item_list(self):
+        return [line.strip() for line in self.items.splitlines() if line.strip()]
 
 
 class SkillIcon(Ordered):

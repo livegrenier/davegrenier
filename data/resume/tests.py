@@ -8,7 +8,7 @@ from django.urls import reverse
 
 from .content import parse_date, period, read_intro
 from .models import About, Experience, Intro, Skill
-from .richtext import clean, group_items, parse_lines
+from .richtext import clean
 
 
 class RichTextTests(SimpleTestCase):
@@ -25,13 +25,6 @@ class RichTextTests(SimpleTestCase):
 
     def test_empty_text(self):
         self.assertEqual(clean(""), "")
-
-    def test_items_are_grouped_under_their_heading(self):
-        lines = parse_lines("<p>• CI/CD<br>&nbsp; • GitLab • Azure DevOps</p><p>• Hosts<br>&nbsp; • Xen</p>")
-        self.assertEqual(
-            group_items(lines),
-            [{"name": "CI/CD", "items": ["GitLab", "Azure DevOps"]}, {"name": "Hosts", "items": ["Xen"]}],
-        )
 
 
 class ContentTests(SimpleTestCase):
@@ -65,11 +58,12 @@ class PageTests(TestCase):
 
     def test_content_is_shown(self):
         Intro.objects.create(title="ADA LOVELACE", text="Engineer", content="<p>Hello</p>")
-        Skill.objects.create(content="<p>• Cloud<br>&nbsp; • Azure</p>")
+        Skill.objects.create(title="Cloud", items="Azure\n\n GCP ")
         Experience.objects.create(title="Acme", job_title="Admin", start_date="2020-01-01", end_date="Present")
         About.objects.create(content="<p>Made with Django</p>")
         page = self.client.get("/")
-        for text in ("Ada Lovelace", "Engineer", "Azure", "Acme", "Jan 2020", "Made with Django"):
+        self.assertContains(page, "<span>Azure</span><span>GCP</span>")
+        for text in ("Ada Lovelace", "Engineer", "Cloud", "Acme", "Jan 2020", "Made with Django"):
             self.assertContains(page, text)
 
 
@@ -90,6 +84,8 @@ class AdminTests(TestCase):
             "resume_experience_changelist",
             "resume_experience_add",
             "resume_skillicon_add",
+            "resume_skill_changelist",
+            "resume_skill_add",
         ):
             self.assertEqual(self.client.get(reverse(f"admin:{name}")).status_code, 200, name)
         self.assertRedirects(self.client.get(reverse("admin:resume_intro_changelist")), "/admin/resume/intro/1/change/")

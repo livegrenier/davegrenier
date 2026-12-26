@@ -8,7 +8,7 @@
     <span class="what">
       <b>{{ c.title }}</b>
       {% if c.text %}<span>{{ c.text }}</span>{% endif %}
-      {% if c.short %}<span>{{ c.short|plain|truncatewords:18 }}</span>{% endif %}
+      {% if c.tags %}<span class="tags">{% for tag in c.tags %}<i>{{ tag }}</i>{% endfor %}</span>{% endif %}
     </span>
   {% endif %}
   {% if c.side %}<span class="when">{{ c.side }}</span>{% endif %}

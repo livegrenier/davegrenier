@@ -1,0 +1,13 @@
+{% load pictures %}
+<div class="items">
+  {# one item per line, admin.js shows them as separate boxes #}
+  {% include "django/forms/widgets/textarea.html" %}
+  <template>
+    <li>
+      <button type="button" class="grip" aria-label="Move this skill up or down with the arrow keys, or drag it">{% icon "grip" %}</button>
+      <input type="text" aria-label="Skill">
+      <button type="button" class="remove" aria-label="Remove this skill" title="Remove this skill">{% icon "trash" %}</button>
+    </li>
+  </template>
+  <button type="button" class="btn quiet add" hidden>{% icon "plus" %}Add a skill</button>
+</div>
