@@ -1,0 +1,28 @@
+/* His own site: slate menu, near black page. The blue comes from the sky in his photo. */
+:root {
+  --side: #474d51;
+  --side-2: #33383b;
+  --on-side: #e3e6e8;
+  --mark: #8ccbf0;
+  --ground: #141414;
+  --paper: #202224;
+  --paper-2: #2a2d30;
+  --field: #1b1d1f;
+  --ink: #ececec;
+  --head: #d6d6d6;
+  --soft: #aeb3b7;
+  --rule: #34383b;
+  --edge: #6d757b;
+  --accent: #8ccbf0;
+  --accent-2: #b4def7;
+  --on-accent: #0d2433;
+  --quiet: #2c3a44;
+  --quiet-2: #384a56;
+  --quiet-ink: #bfe2f7;
+  --good: #246b45;
+  --good-ink: #8fd6ae;
+  --bad: #ff9c8c;
+  --on-bad: #2a0d08;
+  --bad-bg: #43201b;
+  color-scheme: dark;
+}

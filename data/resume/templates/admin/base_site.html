@@ -1,0 +1,60 @@
+{% extends "admin/base.html" %}
+{% load pictures dashboard %}
+{% block title %}{{ title }}: David Grenier{% endblock %}
+{% block dark-mode-vars %}{% endblock %}
+{% block responsive %}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="{% asset 'resume/admin-theme.css' %}">
+  <link rel="stylesheet" href="{% asset 'resume/admin.css' %}">
+  <script src="{% asset 'resume/admin.js' %}" defer></script>
+{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block header %}
+  {% if has_permission %}
+    {% url 'admin:index' as home %}
+    {% url 'admin:auth_user_changelist' as people %}
+    {% url 'admin:password_change' as password %}
+    {% menu as items %}
+    {% the_photo as me %}
+    {% picture me.file 400 as face %}
+    <header class="side">
+      <a class="me" href="{% url 'admin:resume_photo_changelist' %}"{% if opts.model_name == "photo" %} aria-current="page"{% endif %}>
+        {% if face %}<img src="{{ face.url }}" alt="">{% endif %}
+        <span>{% icon "pencil" %}Change the photo</span>
+      </a>
+      <button type="button" class="open-menu" aria-expanded="false" aria-controls="menu">{% icon "menu" %}Menu</button>
+      <nav id="menu" aria-label="Menu">
+        <ul>
+          <li><a href="{{ home }}"{% if request.path == home %} aria-current="page"{% endif %}>{% icon "home" %}Home</a></li>
+          {% for item in items %}
+            <li><a href="{{ item.url }}"{% if item.here %} aria-current="page"{% endif %}>{% icon item.icon %}{{ item.name }}</a></li>
+          {% endfor %}
+        </ul>
+        <ul class="low">
+          <li><a href="/" target="_blank">{% icon "open" %}See your website</a></li>
+          {% if perms.auth.view_user %}
+            <li><a href="{{ people }}"{% if people in request.path %} aria-current="page"{% endif %}>{% icon "people" %}People</a></li>
+          {% endif %}
+          <li><a href="{{ password }}"{% if request.path == password %} aria-current="page"{% endif %}>{% icon "key" %}Password</a></li>
+          <li>
+            <form method="post" action="{% url 'admin:logout' %}">
+              {% csrf_token %}
+              <button type="submit">{% icon "out" %}Log out</button>
+            </form>
+          </li>
+        </ul>
+      </nav>
+    </header>
+  {% endif %}
+{% endblock %}
+
+{% block messages %}
+  {% for message in messages %}
+    <div class="toast {{ message.tags }}" role="status">
+      {% if "error" in message.tags or "warning" in message.tags %}{% icon "alert" %}{% else %}{% icon "check" %}{% endif %}
+      <p>{{ message|striptags|capfirst }}</p>
+      {% if "success" in message.tags %}<a href="/" target="_blank">See your website</a>{% endif %}
+    </div>
+  {% endfor %}
+{% endblock %}

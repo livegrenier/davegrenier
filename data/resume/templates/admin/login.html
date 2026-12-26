@@ -1,0 +1,25 @@
+{% extends "admin/base_site.html" %}
+{% load pictures dashboard %}
+{% block bodyclass %}signin{% endblock %}
+{% block header %}{% endblock %}
+{% block messages %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block content %}
+  {% the_photo as me %}{% picture me.file 800 as p %}
+  <div class="half">
+    {% if p %}<img src="{{ p.url }}" alt="">{% endif %}
+  </div>
+  <div class="door">
+    <h1>David Grenier</h1>
+    <p>Sign in to change your resume.</p>
+    {% if form.errors %}<p class="problem" role="alert">{% icon "alert" %}That name and password do not go together. Try again.</p>{% endif %}
+    {% if user.is_authenticated %}<p class="problem" role="alert">{% icon "alert" %}{{ user.get_username }} cannot change this website. Sign in with another name.</p>{% endif %}
+    <form action="{{ app_path }}" method="post" id="login-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <label for="id_username">Name</label>{{ form.username }}
+      <label for="id_password">Password</label>{{ form.password }}
+      <button type="submit" class="btn">Sign in</button>
+    </form>
+  </div>
+{% endblock %}

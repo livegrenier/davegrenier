@@ -1,0 +1,19 @@
+{% load pictures %}
+{% with kind=widget.is_pdf|yesno:"PDF,picture" another=widget.is_initial|yesno:"another,a" %}
+  <div class="file{% if widget.is_pdf %} is-pdf{% endif %}">
+    {# stays empty without a file, the css hides it then #}
+    <div class="shown">{% if widget.is_initial %}{% include "resume/file_shown.html" %}{% endif %}</div>
+    <label class="pick" for="{{ widget.attrs.id }}">
+      {% icon "upload" %}
+      <b>Choose {{ another }} {{ kind }}</b>
+      <span>or drop it here</span>
+    </label>
+    <input type="file" name="{{ widget.name }}" accept="{% if widget.is_pdf %}application/pdf{% else %}image/*,.ico{% endif %}"{% include "django/forms/widgets/attrs.html" %}>
+    <p class="chosen" role="status"></p>
+    {% if widget.is_initial and not widget.required %}
+      <label class="drop">
+        <input type="checkbox" name="{{ widget.checkbox_name }}" id="{{ widget.checkbox_id }}"> Remove it
+      </label>
+    {% endif %}
+  </div>
+{% endwith %}

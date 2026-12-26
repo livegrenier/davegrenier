@@ -1,0 +1,15 @@
+{% load admin_urls pictures %}
+{% url opts|admin_urlname:'changelist' as list_url %}
+<div class="submit-row">
+  {% if show_save %}
+    <button type="submit" name="_save" value="1" class="btn">{% icon "check" %}Save</button>
+  {% endif %}
+  {% if show_save_and_add_another and add %}
+    <button type="submit" name="_addanother" value="1" class="btn quiet">Save, then add another</button>
+  {% endif %}
+  {% if show_close %}<a class="btn quiet" href="{{ list_url }}">Close</a>{% endif %}
+  {% if show_delete_link and original %}
+    {% url opts|admin_urlname:'delete' original.pk|admin_urlquote as delete_url %}
+    <a class="btn danger" href="{{ delete_url }}">{% icon "trash" %}Delete</a>
+  {% endif %}
+</div>

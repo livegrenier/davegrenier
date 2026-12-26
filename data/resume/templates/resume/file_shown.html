@@ -1,0 +1,7 @@
+{% load pictures %}
+{% if widget.is_pdf %}
+  <a href="{{ widget.value.url }}" target="_blank">{% icon "letter" %}See the PDF that is on your site</a>
+{% else %}
+  {% picture widget.value 800 as p %}
+  {% if p %}<img src="{{ p.url }}" alt="">{% endif %}
+{% endif %}

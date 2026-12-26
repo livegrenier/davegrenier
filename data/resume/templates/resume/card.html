@@ -1,0 +1,15 @@
+{% load pictures dashboard %}
+<a href="{{ c.url }}">
+  {% if c.picture %}
+    {% picture c.picture 300 as p %}
+    {% if p %}<img src="{{ p.url }}" alt="{% if not c.title %}Logo{% endif %}" draggable="false">{% endif %}
+  {% endif %}
+  {% if c.title %}
+    <span class="what">
+      <b>{{ c.title }}</b>
+      {% if c.text %}<span>{{ c.text }}</span>{% endif %}
+      {% if c.short %}<span>{{ c.short|plain|truncatewords:18 }}</span>{% endif %}
+    </span>
+  {% endif %}
+  {% if c.side %}<span class="when">{{ c.side }}</span>{% endif %}
+</a>

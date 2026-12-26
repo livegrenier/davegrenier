@@ -1,0 +1,26 @@
+{% extends "admin/base_site.html" %}
+{% load pictures dashboard %}
+{% block content_title %}<h1>{{ cl.opts.verbose_name_plural }}</h1>{% endblock %}
+{% block object-tools %}{% if has_add_permission %}<a class="btn" href="add/">{% icon "plus" %}{{ cl.model_admin.add_label }}</a>{% endif %}{% endblock %}
+{% block content %}
+  {% cards cl as things %}
+  {% with ma=cl.model_admin %}
+    <p class="lead">{% if things|length > 1 %}Drag to change the order. {% endif %}{{ ma.hint }}</p>
+    {% if things %}
+      <ul class="things {{ ma.layout }}"{% if ma.sortable %} data-order="order/"{% endif %}>
+        {% for c in things %}
+          <li data-pk="{{ c.pk }}">
+            {% if things|length > 1 %}
+              <button type="button"
+                      class="grip"
+                      aria-label="Move this up or down with the arrow keys, or drag it{% if c.title %}: {{ c.title }}{% endif %}">{% icon "grip" %}</button>
+            {% endif %}
+            {% include "resume/card.html" %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="empty">Nothing here yet.</p>{% endif %}
+    {% csrf_token %}
+    <div class="toast live" role="status" hidden></div>
+  {% endwith %}
+{% endblock %}

@@ -1,18 +1,16 @@
 #!/bin/sh
-echo "Waiting for postgres..."
+set -e
 
-while ! nc -z $SQL_DAVE_HOST $SQL_DAVE_PORT; do
-  sleep 0.1
-done
+if [ -n "$SQL_DAVE_HOST" ]; then
+  echo "Waiting for PostgreSQL..."
+  until nc -z "$SQL_DAVE_HOST" "$SQL_DAVE_PORT"; do sleep 0.5; done
+fi
 
-echo "PostgreSQL started"
+# --fake-initial: the live tables are older than the first migration
+python manage.py migrate --noinput --fake-initial
+python manage.py collectstatic --noinput
 
-python3 /data/manage.py makemigrations
-python3 /data/manage.py migrate
-python3 /data/manage.py migrate --run-syncdb
-
-# Set the admin
-python /data/manage.py createsuperuser --username=$DJANGO_USER --email=$DJANGO_EMAIL --noinput
+# does nothing but complain when the account already exists
+python manage.py createsuperuser --username="$DJANGO_USER" --email="$DJANGO_EMAIL" --noinput || true
 
 exec "$@"
-

@@ -1,0 +1,18 @@
+{% extends "admin/base_site.html" %}
+{% load pictures dashboard %}
+{% block content_title %}<h1>Delete {{ object }}?</h1>{% endblock %}
+{% block content %}
+  <p class="lead">It disappears from your website right away, and you cannot get it back.</p>
+  {% if object.file %}
+    {% picture object.file 300 as p %}
+    {% if p %}<img class="going" src="{{ p.url }}" alt="">{% endif %}
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="post" value="yes">
+    <div class="submit-row">
+      <button type="submit" class="btn danger">{% icon "trash" %}Yes, delete it</button>
+      <a class="btn quiet" href="../change/">No, keep it</a>
+    </div>
+  </form>
+{% endblock %}

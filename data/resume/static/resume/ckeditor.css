@@ -1,0 +1,85 @@
+/* CKEditor 5 inside the Django admin.
+ *
+ * Gives the editor room to write in, and re-themes it through CKEditor's own
+ * custom properties so it follows the admin's palette. Everything below maps
+ * onto the admin's variables rather than fixed colours, so light mode, dark
+ * mode and the manual theme toggle are all handled by the admin itself.
+ */
+
+:root {
+  /* Tints derived from the current theme, so they work either way round. */
+  --dg-ck-hover: color-mix(in srgb, var(--body-fg) 10%, var(--darkened-bg));
+  --dg-ck-active: color-mix(in srgb, var(--body-fg) 18%, var(--darkened-bg));
+
+  --ck-color-base-background: var(--body-bg);
+  --ck-color-base-foreground: var(--darkened-bg);
+  --ck-color-base-border: var(--border-color);
+  --ck-color-base-text: var(--body-fg);
+  --ck-color-base-active: var(--link-fg);
+  --ck-color-base-active-focus: var(--link-hover-color);
+  --ck-color-focus-border: var(--link-fg);
+
+  --ck-color-toolbar-background: var(--darkened-bg);
+  --ck-color-toolbar-border: var(--border-color);
+
+  --ck-color-button-default-hover-background: var(--dg-ck-hover);
+  --ck-color-button-default-active-background: var(--dg-ck-active);
+  --ck-color-button-on-background: var(--dg-ck-hover);
+  --ck-color-button-on-hover-background: var(--dg-ck-active);
+  --ck-color-button-on-color: var(--link-fg);
+  --ck-color-split-button-hover-background: var(--dg-ck-hover);
+  --ck-color-split-button-hover-border: var(--border-color);
+
+  --ck-color-panel-background: var(--darkened-bg);
+  --ck-color-panel-border: var(--border-color);
+  --ck-color-dropdown-panel-background: var(--darkened-bg);
+  --ck-color-dropdown-panel-border: var(--border-color);
+  --ck-color-list-background: var(--darkened-bg);
+  --ck-color-list-button-hover-background: var(--dg-ck-hover);
+  --ck-color-list-button-on-background: var(--dg-ck-active);
+  --ck-color-list-button-on-text: var(--link-fg);
+
+  --ck-color-input-background: var(--body-bg);
+  --ck-color-input-border: var(--border-color);
+  --ck-color-input-text: var(--body-fg);
+  --ck-color-labeled-field-label-background: var(--body-bg);
+
+  --ck-color-block-quote-border: var(--border-color);
+  --ck-color-widget-blurred-border: var(--border-color);
+  --ck-color-tooltip-background: var(--body-loud-color);
+  --ck-color-tooltip-text: var(--body-bg);
+}
+
+/* Keep the editor the same width as the admin's other wide inputs. */
+.ck-editor-container .ck.ck-editor {
+  max-width: 48rem;
+}
+
+/* A comfortable writing area rather than a two-line box. */
+.ck.ck-editor__editable_inline {
+  min-height: 18rem;
+  padding: 0.75rem 1rem;
+  line-height: 1.6;
+  background: var(--body-bg);
+  color: var(--body-fg);
+}
+
+.ck.ck-editor__editable_inline a {
+  color: var(--link-fg);
+}
+
+.ck.ck-editor__top .ck-toolbar {
+  border-radius: 4px 4px 0 0;
+}
+
+.ck.ck-editor__main > .ck-editor__editable {
+  border-radius: 0 0 4px 4px;
+}
+
+/* The word/character counter the widget renders under the editor. */
+.ck-editor-container .word-count {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  color: var(--body-quiet-color);
+}

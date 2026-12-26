@@ -1,2 +1,6 @@
-./postgres_data
-./django-data
+__pycache__/
+*.sqlite3
+*.log
+.env
+/data/media/
+/data/static/

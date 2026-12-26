@@ -1,0 +1,33 @@
+{% extends "admin/change_form.html" %}
+{% load pictures dashboard %}
+{% block content_subtitle %}{% endblock %}
+{% block object-tools %}{% endblock %}
+
+{% block pretitle %}
+  {% if adminform.model_admin.single %}
+    <a class="back" href="{% url 'admin:index' %}">{% icon "back" %}Home</a>
+  {% else %}
+    <a class="back" href="../{% if change %}../{% endif %}">{% icon "back" %}{{ opts.verbose_name_plural }}</a>
+  {% endif %}
+{% endblock %}
+
+{% block content_title %}
+  <h1>
+    {% if adminform.model_admin.single %}
+      {{ opts.verbose_name }}
+    {% elif add %}
+      {{ adminform.model_admin.add_label }}
+    {% elif opts.model_name == "skillicon" %}
+      Logo
+    {% else %}
+      {{ original }}
+    {% endif %}
+  </h1>
+{% endblock %}
+
+{% block content %}
+  {% if adminform.model_admin.single and adminform.model_admin.hint %}
+    <p class="lead">{{ adminform.model_admin.hint }}</p>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}

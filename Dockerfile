@@ -1,27 +1,17 @@
-FROM python:3.12.4-alpine3.19
+FROM python:3.15-alpine
 
-RUN mkdir /data
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+
+RUN apk add --no-cache nginx supervisor curl
+
 WORKDIR /data
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
-ENV PORT 8000
-
-RUN apk add --no-cache --update nginx supervisor util-linux wget bash && \
-    apk add --no-cache --upgrade musl musl-utils grep && \
-    (rm "/tmp/"* 2>/dev/null || true) && (rm -rf /var/cache/apk/* 2>/dev/null || true)
-
-COPY requirements.txt /data
-COPY ./data /data
-COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-COPY gunicorn.py /opt/gunicorn.py
+COPY supervisord.conf gunicorn.py /etc/
 COPY nginx.conf /etc/nginx/nginx.conf
+COPY data .
 
-RUN pip install --upgrade pip
-RUN pip install -r requirements.txt
-
+EXPOSE 80
 ENTRYPOINT ["/data/entrypoint.sh"]
-
-VOLUME /davegrenier
-
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+CMD ["supervisord", "-c", "/etc/supervisord.conf"]
